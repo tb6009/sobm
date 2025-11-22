@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수면 질 척도(PSQI) 자가진단</title>
+    <style>
+        /* 디자인 스타일 설정 */
+        body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 700px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 10px; }
+        p.desc { text-align: center; color: #666; font-size: 0.95em; margin-bottom: 30px; }
+        .question-box { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+        .question-title { font-weight: bold; font-size: 1.1em; margin-bottom: 10px; display: block; }
+        .sub-label { font-size: 0.9em; color: #555; margin-bottom: 5px; display: block; }
+        
+        /* 입력 필드 스타일 */
+        input[type="time"], input[type="number"] { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; margin-top: 5px; }
+        
+        /* 라디오 버튼 스타일 */
+        .radio-group { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .radio-option { display: flex; align-items: center; padding: 8px; border-radius: 5px; cursor: pointer; transition: background 0.2s; }
+        .radio-option:hover { background-color: #f8f9fa; }
+        .radio-option input { margin-right: 10px; transform: scale(1.2); }
+
+        /* 버튼 스타일 */
+        .btn-submit { width: 100%; padding: 15px; background-color: #3498db; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px; transition: background 0.3s; }
+        .btn-submit:hover { background-color: #2980b9; }
+
+        /* 결과 화면 스타일 */
+        #result { display: none; margin-top: 30px; padding: 25px; background-color: #e8f6f3; border-radius: 10px; border: 2px solid #1abc9c; text-align: center; }
+        .score-display { font-size: 3em; font-weight: bold; color: #16a085; margin: 10px 0; }
+        .status-good { color: #27ae60; font-weight: bold; }
+        .status-bad { color: #c0392b; font-weight: bold; }
+        .disclaimer { margin-top: 20px; font-size: 0.8em; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>PSQI 수면 질 척도 검사</h1>
+    <p class="desc">지난 한 달 동안의 수면 습관을 기준으로 답변해 주세요.<br>모든 항목에 응답해야 정확한 결과가 나옵니다.</p>
+    
+    <form id="psqiForm">
+        <!-- 문항 1 -->
+        <div class="question-box">
+            <label class="question-title">1. 보통 밤 몇 시에 잠자리에 듭니까?</label>
+            <input type="time" id="q1" required>
+        </div>
+
+        <!-- 문항 2 -->
+        <div class="question-box">
+            <label class="question-title">2. 잠들기까지 보통 얼마나 걸립니까?</label>
+            <input type="number" id="q2" placeholder="분 단위 입력 (예: 30)" min="0" required>
+        </div>
+
+        <!-- 문항 3 -->
+        <div class="question-box">
+            <label class="question-title">3. 아침에 보통 몇 시에 일어납니까?</label>
+            <input type="time" id="q3" required>
+        </div>
+
+        <!-- 문항 4 -->
+        <div class="question-box">
+            <label class="question-title">4. 실제 잠을 잔 시간은 몇 시간입니까?</label>
+            <span class="sub-label">* 누워있던 시간이 아닌, 실제로 잔 시간만 적어주세요.</span>
+            <input type="number" id="q4" placeholder="시간 단위 입력 (예: 7)" min="0" max="24" step="0.5" required>
+        </div>
+
+        <!-- 문항 5 세트 -->
+        <div class="question-box">
+            <label class="question-title">5. 지난 한 달간, 다음 이유로 잠을 설친 적이 얼마나 자주 있습니까?</label>
+            <div id="q5-container"></div> 
+            <!-- 자바스크립트로 항목 자동 생성됨 -->
+        </div>
+
+        <!-- 문항 6 -->
+        <div class="question-box">
+            <label class="question-title">6. 지난 한 달간, 전반적인 수면의 질은 어떠했습니까?</label>
+            <div class="radio-group">
+                <label class="radio-option"><input type="radio" name="q6" value="0" required> 매우 좋음</label>
+                <label class="radio-option"><input type="radio" name="q6" value="1"> 꽤 좋음</label>
+                <label class="radio-option"><input type="radio" name="q6" value="2"> 꽤 나쁨</label>
+                <label class="radio-option"><input type="radio" name="q6" value="3"> 매우 나쁨</label>
+            </div>
+        </div>
+
+        <!-- 문항 7 -->
+        <div class="question-box">
+            <label class="question-title">7. 지난 한 달간, 수면제(처방약/일반약)를 얼마나 자주 복용했습니까?</label>
+            <div class="radio-group">
+                <label class="radio-option"><input type="radio" name="q7" value="0" required> 없음</label>
+                <label class="radio-option"><input type="radio" name="q7" value="1"> 주 1회 미만</label>
+                <label class="radio-option"><input type="radio" name="q7" value="2"> 주 1~2회</label>
+                <label class="radio-option"><input type="radio" name="q7" value="3"> 주 3회 이상</label>
+            </div>
+        </div>
+
+        <!-- 문항 8 -->
+        <div class="question-box">
+            <label class="question-title">8. 지난 한 달간, 운전/식사/사회활동 중 깨어있기 힘들었던 적이 얼마나 자주 있습니까?</label>
+            <div class="radio-group">
+                <label class="radio-option"><input type="radio" name="q8" value="0" required> 없음</label>
+                <label class="radio-option"><input type="radio" name="q8" value="1"> 주 1회 미만</label>
+                <label class="radio-option"><input type="radio" name="q8" value="2"> 주 1~2회</label>
+                <label class="radio-option"><input type="radio" name="q8" value="3"> 주 3회 이상</label>
+            </div>
+        </div>
+
+        <!-- 문항 9 -->
+        <div class="question-box">
+            <label class="question-title">9. 지난 한 달간, 일상생활을 해낼 의욕을 갖기 힘들었습니까?</label>
+            <div class="radio-group">
+                <label class="radio-option"><input type="radio" name="q9" value="0" required> 전혀 문제 없음</label>
+                <label class="radio-option"><input type="radio" name="q9" value="1"> 약간 문제 있음</label>
+                <label class="radio-option"><input type="radio" name="q9" value="2"> 어느 정도 문제 있음</label>
+                <label class="radio-option"><input type="radio" name="q9" value="3"> 매우 큰 문제임</label>
+            </div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="calculatePSQI()">결과 확인하기</button>
+    </form>
+
+    <div id="result">
+        <h2>진단 결과</h2>
+        <p>당신의 PSQI 점수</p>
+        <div class="score-display" id="totalScore">0점</div>
+        <p id="interpretation" style="font-size: 1.2em; margin-bottom: 20px;"></p>
+        <hr>
+        <div style="text-align: left; margin-top: 15px; line-height: 1.6;">
+            <strong>상세 분석:</strong><br>
+            1. 수면 질: <span id="res-c1"></span>점<br>
+            2. 입면 잠복기: <span id="res-c2"></span>점<br>
+            3. 수면 시간: <span id="res-c3"></span>점<br>
+            4. 수면 효율: <span id="res-c4"></span>점<br>
+            5. 수면 방해: <span id="res-c5"></span>점<br>
+            6. 수면제 사용: <span id="res-c6"></span>점<br>
+            7. 주간 기능 장애: <span id="res-c7"></span>점<br>
+        </div>
+        <p class="disclaimer">본 결과는 의학적 진단이 아니며, 정확한 진단은 전문가와 상담하세요.</p>
+    </div>
+</div>
+
+<script>
+    // 문항 5번 세부 항목 자동 생성 (코드 간소화)
+    const q5Questions = [
+        {id: 'a', text: 'a) 30분 이내에 잠들 수 없었다'},
+        {id: 'b', text: 'b) 한밤중이나 새벽에 깼다'},
+        {id: 'c', text: 'c) 화장실에 가기 위해 일어나야 했다'},
+        {id: 'd', text: 'd) 숨을 편하게 쉴 수 없었다'},
+        {id: 'e', text: 'e) 기침을 하거나 코를 크게 골았다'},
+        {id: 'f', text: 'f) 너무 춥다고 느꼈다'},
+        {id: 'g', text: 'g) 너무 덥다고 느꼈다'},
+        {id: 'h', text: 'h) 나쁜 꿈을 꾸었다'},
+        {id: 'i', text: 'i) 통증을 느꼈다'},
+        {id: 'j', text: 'j) 다른 이유로 잠을 설쳤다'}
+    ];
+
+    const q5Container = document.getElementById('q5-container');
+    q5Questions.forEach(q => {
+        const div = document.createElement('div');
+        div.style.marginTop = "15px";
+        div.innerHTML = `
+            <span style="font-weight:bold; display:block; margin-bottom:5px;">${q.text}</span>
+            <div class="radio-group">
+                <label class="radio-option"><input type="radio" name="q5${q.id}" value="0" required> 없음</label>
+                <label class="radio-option"><input type="radio" name="q5${q.id}" value="1"> 주 1회 미만</label>
+                <label class="radio-option"><input type="radio" name="q5${q.id}" value="2"> 주 1~2회</label>
+                <label class="radio-option"><input type="radio" name="q5${q.id}" value="3"> 주 3회 이상</label>
+            </div>
+        `;
+        q5Container.appendChild(div);
+    });
+
+    function getVal(name) {
+        const radios = document.getElementsByName(name);
+        for(let r of radios) if(r.checked) return parseInt(r.value);
+        return 0; // Default 0
+    }
+
+    function calculatePSQI() {
+        // 입력값 확인
+        const q1 = document.getElementById('q1').value;
+        const q2 = parseInt(document.getElementById('q2').value);
+        const q3 = document.getElementById('q3').value;
+        const q4 = parseFloat(document.getElementById('q4').value);
+
+        if(!q1 || isNaN(q2) || !q3 || isNaN(q4)) {
+            alert("모든 시간과 숫자를 정확히 입력해주세요.");
+            return;
+        }
+
+        // --- 점수 계산 로직 (PDF 공식 기준) ---
+
+        // Component 1: 주관적 수면 질 (Q6)
+        const comp1 = getVal('q6');
+
+        // Component 2: 수면 잠복기
+        // 1) Q2 점수화
+        let q2Score = 0;
+        if (q2 <= 15) q2Score = 0;
+        else if (q2 <= 30) q2Score = 1;
+        else if (q2 <= 60) q2Score = 2;
+        else q2Score = 3;
+        
+        // 2) Q2점수 + Q5a점수
+        let latSum = q2Score + getVal('q5a');
+        let comp2 = 0;
+        if(latSum === 0) comp2 = 0;
+        else if(latSum <= 2) comp2 = 1;
+        else if(latSum <= 4) comp2 = 2;
+        else comp2 = 3;
+
+        // Component 3: 수면 지속 시간 (Q4)
+        let comp3 = 0;
+        if(q4 > 7) comp3 = 0;
+        else if(q4 >= 6) comp3 = 1;
+        else if(q4 >= 5) comp3 = 2;
+        else comp3 = 3;
+
+        // Component 4: 수면 효율
+        // 침대에 있는 시간 계산
+        let date1 = new Date(`2000-01-01T${q1}`);
+        let date2 = new Date(`2000-01-01T${q3}`);
+        if(date2 <= date1) date2.setDate(date2.getDate() + 1); // 다음날로 계산
+        let diffHours = (date2 - date1) / (1000 * 60 * 60);
+        
+        let efficiency = 0;
+        if(diffHours > 0) efficiency = (q4 / diffHours) * 100;
+        if(efficiency > 100) efficiency = 100; // 이론상 100을 넘을 순 없음
+
+        let comp4 = 0;
+        if(efficiency > 85) comp4 = 0;
+        else if(efficiency >= 75) comp4 = 1;
+        else if(efficiency >= 65) comp4 = 2;
+        else comp4 = 3;
+
+        // Component 5: 수면 방해 (Q5b ~ Q5j 합산)
+        let distSum = 0;
+        ['b','c','d','e','f','g','h','i','j'].forEach(k => distSum += getVal('q5'+k));
+        let comp5 = 0;
+        if(distSum === 0) comp5 = 0;
+        else if(distSum <= 9) comp5 = 1;
+        else if(distSum <= 18) comp5 = 2;
+        else comp5 = 3;
+
+        // Component 6: 수면제 사용 (Q7)
+        const comp6 = getVal('q7');
+
+        // Component 7: 주간 기능 장애 (Q8 + Q9)
+        let dysSum = getVal('q8') + getVal('q9');
+        let comp7 = 0;
+        if(dysSum === 0) comp7 = 0;
+        else if(dysSum <= 2) comp7 = 1;
+        else if(dysSum <= 4) comp7 = 2;
+        else comp7 = 3;
+
+        // 총점 계산
+        const totalScore = comp1 + comp2 + comp3 + comp4 + comp5 + comp6 + comp7;
+
+        // 결과 표시
+        const resultBox = document.getElementById('result');
+        const scoreText = document.getElementById('totalScore');
+        const interpText = document.getElementById('interpretation');
+
+        resultBox.style.display = "block";
+        scoreText.innerText = totalScore + "점";
+
+        // 상세 점수 업데이트
+        document.getElementById('res-c1').innerText = comp1;
+        document.getElementById('res-c2').innerText = comp2;
+        document.getElementById('res-c3').innerText = comp3;
+        document.getElementById('res-c4').innerText = comp4;
+        document.getElementById('res-c5').innerText = comp5;
+        document.getElementById('res-c6').innerText = comp6;
+        document.getElementById('res-c7').innerText = comp7;
+
+        if(totalScore <= 5) {
+            interpText.innerHTML = "<span class='status-good'>수면의 질이 좋습니다 (Good Sleep Quality)</span>";
+        } else {
+            interpText.innerHTML = "<span class='status-bad'>수면의 질이 좋지 않습니다 (Poor Sleep Quality)</span><br><span style='font-size:0.8em; color:#555'>전문가와의 상담을 고려해보세요.</span>";
+        }
+
+        // 스크롤 이동
+        resultBox.scrollIntoView({behavior: "smooth"});
+    }
+</script>
+
+</body>
+</html>
